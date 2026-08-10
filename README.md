@@ -1,17 +1,59 @@
-# rubia_advmobprog
+# Lab Activity 2
 
-A new Flutter project.
+Flutter Advanced Mobile Programming Activity.
+
+## Features
+
+This activity includes the following enhancements:
+
+* Search bar for filtering articles.
+* Article details page when an article card is selected.
+* Article placeholders and user avatars.
+* Like and comment widgets.
+* Comments retrieved from the API.
+* Profile page.
+* Settings page.
+* Dark and light mode using Provider state management.
+* Responsive UI using Flutter ScreenUtil.
+
+## Technologies Used
+
+* Flutter
+* Dart
+* Provider
+* HTTP
+* Flutter ScreenUtil
+* Flutter Dotenv
 
 ## Getting Started
 
-This project is a starting point for a Flutter application.
+Install the project dependencies:
 
-A few resources to get you started if this is your first Flutter project:
+```bash
+flutter pub get
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Run the application:
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+flutter run
+```
+
+Select the preferred available device when prompted.
+
+## Project Structure
+
+```text
+lib/
+├── models/
+├── providers/
+├── screens/
+├── services/
+├── widgets/
+├── constants.dart
+└── main.dart
+```
+
+## Lab Activity 2
+
+This project demonstrates Flutter UI enhancements, navigation, state management, reusable widgets, and API integration.
