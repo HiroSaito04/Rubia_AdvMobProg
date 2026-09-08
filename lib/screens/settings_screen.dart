@@ -1,86 +1,100 @@
-//lib\screens\settings_screen.dart
-
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/theme_provider.dart';
-import '../widgets/custom_text.dart';
+import '../services/user_service.dart';
+import '../widgets/custom_dialogs.dart';
+import 'signin_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
 
+  Future<void> logout(
+    BuildContext context,
+  ) async {
+    final confirmed =
+        await CustomDialogs
+            .showConfirmation(
+      context: context,
+      title: 'Sign Out',
+      message:
+          'Are you sure you want to sign out?',
+    );
+
+    if (!confirmed) return;
+
+    await UserService().logout();
+
+    if (!context.mounted) return;
+
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            const SignInScreen(),
+      ),
+      (route) => false,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final themeModel =
+    final themeProvider =
         context.watch<ThemeProvider>();
 
-    return SafeArea(
-      child: ListView(
-        padding: EdgeInsets.all(20.w),
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Settings'),
+      ),
+      body: ListView(
         children: [
-          CustomText(
-            text: 'Appearance',
-            fontSize: 18.sp,
-            fontWeight: FontWeight.w700,
-          ),
-
-          SizedBox(height: 12.h),
-
-          Card(
-            elevation: 1,
-            shape: RoundedRectangleBorder(
-              borderRadius:
-                  BorderRadius.circular(14.r),
+          const Padding(
+            padding: EdgeInsets.fromLTRB(
+              16,
+              20,
+              16,
+              8,
             ),
-            child: SwitchListTile(
-              contentPadding:
-                  EdgeInsets.symmetric(
-                horizontal: 18.w,
-                vertical: 8.h,
+            child: Text(
+              'Preferences',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight:
+                    FontWeight.bold,
               ),
-              secondary: Icon(
-                themeModel.isDark
-                    ? Icons.dark_mode
-                    : Icons.light_mode,
-                size: 28.sp,
-              ),
-              title: CustomText(
-                text: 'Dark Mode',
-                fontSize: 16.sp,
-                fontWeight: FontWeight.w600,
-              ),
-              subtitle: CustomText(
-                text: themeModel.isDark
-                    ? 'Dark theme is currently enabled.'
-                    : 'Light theme is currently enabled.',
-                fontSize: 12.sp,
-              ),
-              value: themeModel.isDark,
-              onChanged: (_) {
-                themeModel.toggleTheme();
-              },
             ),
           ),
 
-          SizedBox(height: 20.h),
-
-          CustomText(
-            text: 'About',
-            fontSize: 18.sp,
-            fontWeight: FontWeight.w700,
+          SwitchListTile(
+            secondary:
+                const Icon(Icons.dark_mode),
+            title:
+                const Text('Dark Mode'),
+            subtitle: const Text(
+              'Use dark appearance',
+            ),
+            value:
+                themeProvider.isDarkMode,
+            onChanged: (value) {
+              themeProvider
+                  .setDarkMode(value);
+            },
           ),
 
-          SizedBox(height: 12.h),
+          const Divider(),
 
-          Card(
-            child: ListTile(
-              leading:
-                  const Icon(Icons.info_outline),
-              title: const Text('Advance Mobile Programming App'),
-              subtitle:
-                  const Text('Version 1.0.0 | Lab Act 02'),
+          ListTile(
+            leading: const Icon(
+              Icons.logout,
+              color: Colors.red,
             ),
+            title: const Text(
+              'Sign Out',
+              style: TextStyle(
+                color: Colors.red,
+              ),
+            ),
+            onTap: () => logout(context),
           ),
         ],
       ),

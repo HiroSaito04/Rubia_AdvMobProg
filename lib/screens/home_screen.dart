@@ -1,18 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import '../widgets/custom_text.dart';
-import 'article_screen.dart';
+import '../widgets/facebook_logo.dart';
+import 'newsfeed_screen.dart';
+import 'notification_screen.dart';
 import 'profile_screen.dart';
 import 'settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  final String username;
-
-  const HomeScreen({
-    super.key,
-    this.username = '',
-  });
+  const HomeScreen({super.key});
 
   @override
   State<HomeScreen> createState() =>
@@ -20,126 +15,164 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  int _selectedIndex = 0;
+  int _currentIndex = 0;
 
-  final PageController _pageController =
-      PageController();
-
-  final List<String> _titles = const [
-    'Articles',
-    'Notifications',
-    'Profile',
-    'Settings',
+  final List<Widget> _screens = const [
+    NewsfeedScreen(),
+    NotificationScreen(),
+    ProfileScreen(),
   ];
 
-  @override
-  void dispose() {
-    _pageController.dispose();
-    super.dispose();
+  void _changeTab(int index) {
+    setState(() {
+      _currentIndex = index;
+    });
   }
 
-  void _tappedBar(int value) {
-    setState(() {
-      _selectedIndex = value;
-    });
+  void _openSettings() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => const SettingsScreen(),
+      ),
+    );
+  }
 
-    _pageController.jumpToPage(value);
+  Widget _buildTitle() {
+    switch (_currentIndex) {
+      case 0:
+        return const FacebookLogo(
+          iconSize: 29,
+          textSize: 28,
+        );
+
+      case 1:
+        return const Text(
+          'Notifications',
+          style: TextStyle(
+            fontFamily: 'Frutiger',
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+          ),
+        );
+
+      case 2:
+        return const Text(
+          'Profile',
+          style: TextStyle(
+            fontFamily: 'Frutiger',
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+          ),
+        );
+
+      default:
+        return const Text('Facebook');
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        elevation: 2,
-        title: CustomText(
-          text: _titles[_selectedIndex],
-          fontSize: 20.sp,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-
-      body: PageView(
-        controller: _pageController,
-        onPageChanged: (page) {
-          setState(() {
-            _selectedIndex = page;
-          });
-        },
-        children: [    
-          const ArticleScreen(),
-
-          Center(
-            child: Padding(
-              padding: EdgeInsets.all(24.w),
-              child: Column(
-                mainAxisAlignment:
-                    MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons
-                        .notifications_none_outlined,
-                    size: 60.sp,
+        automaticallyImplyLeading: false,
+        title: _buildTitle(),
+        elevation: 0,
+        scrolledUnderElevation: 1,
+        actions: [
+          // Search-style Facebook button.
+          if (_currentIndex == 0)
+            Padding(
+              padding:
+                  const EdgeInsets.only(right: 4),
+              child: CircleAvatar(
+                radius: 18,
+                backgroundColor: Theme.of(context)
+                    .colorScheme
+                    .surfaceContainerHighest,
+                child: IconButton(
+                  padding: EdgeInsets.zero,
+                  tooltip: 'Search',
+                  icon: const Icon(
+                    Icons.search,
+                    size: 21,
                   ),
-                  SizedBox(height: 12.h),
-                  CustomText(
-                    text:
-                        'No notifications yet.',
-                    fontSize: 15.sp,
-                    textAlign:
-                        TextAlign.center,
-                  ),
-                ],
+                  onPressed: () {
+                    ScaffoldMessenger.of(context)
+                        .showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Search is not required for this exam.',
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+
+          Padding(
+            padding:
+                const EdgeInsets.only(right: 8),
+            child: CircleAvatar(
+              radius: 18,
+              backgroundColor: Theme.of(context)
+                  .colorScheme
+                  .surfaceContainerHighest,
+              child: IconButton(
+                padding: EdgeInsets.zero,
+                tooltip: 'Settings',
+                icon: const Icon(
+                  Icons.settings_outlined,
+                  size: 20,
+                ),
+                onPressed: _openSettings,
               ),
             ),
           ),
-
-          ProfileScreen(
-            username: widget.username,
-          ),
-
-          const SettingsScreen(),
         ],
       ),
 
-      bottomNavigationBar:
-          BottomNavigationBar(
-        currentIndex: _selectedIndex,
-        onTap: _tappedBar,
+      body: IndexedStack(
+        index: _currentIndex,
+        children: _screens,
+      ),
 
-        type: BottomNavigationBarType.fixed,
-
-        items: const [
-          BottomNavigationBarItem(
-            icon:
-                Icon(Icons.home_outlined),
-            activeIcon: Icon(Icons.home),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _currentIndex,
+        onDestinationSelected: _changeTab,
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(
+              Icons.home_outlined,
+            ),
+            selectedIcon: Icon(
+              Icons.home,
+              color: Color(0xFF1877F2),
+            ),
             label: 'Home',
           ),
 
-          BottomNavigationBarItem(
+          NavigationDestination(
             icon: Icon(
               Icons.notifications_outlined,
             ),
-            activeIcon: Icon(
+            selectedIcon: Icon(
               Icons.notifications,
+              color: Color(0xFF1877F2),
             ),
             label: 'Notifications',
           ),
 
-          BottomNavigationBarItem(
-            icon:
-                Icon(Icons.person_outline),
-            activeIcon:
-                Icon(Icons.person),
+          NavigationDestination(
+            icon: Icon(
+              Icons.person_outline,
+            ),
+            selectedIcon: Icon(
+              Icons.person,
+              color: Color(0xFF1877F2),
+            ),
             label: 'Profile',
-          ),
-
-          BottomNavigationBarItem(
-            icon:
-                Icon(Icons.settings_outlined),
-            activeIcon:
-                Icon(Icons.settings),
-            label: 'Settings',
           ),
         ],
       ),

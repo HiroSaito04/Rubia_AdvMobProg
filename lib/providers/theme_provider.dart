@@ -1,13 +1,32 @@
-//lib\providers\theme_provider.dart
-
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-class ThemeProvider with ChangeNotifier {
-  bool _isDark = false;
-  bool get isDark => _isDark;
+class ThemeProvider extends ChangeNotifier {
+  static const String _themeKey = 'dark_mode';
 
-  void toggleTheme() {
-    _isDark = !_isDark;
+  bool _isDarkMode = false;
+
+  bool get isDarkMode => _isDarkMode;
+
+  ThemeProvider() {
+    loadTheme();
+  }
+
+  Future<void> loadTheme() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    _isDarkMode = prefs.getBool(_themeKey) ?? false;
+
     notifyListeners();
+  }
+
+  Future<void> setDarkMode(bool value) async {
+    _isDarkMode = value;
+
+    notifyListeners();
+
+    final prefs = await SharedPreferences.getInstance();
+
+    await prefs.setBool(_themeKey, value);
   }
 }

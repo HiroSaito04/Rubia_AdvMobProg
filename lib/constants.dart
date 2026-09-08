@@ -1,5 +1,5 @@
 //lib\constants.dart
 
-import 'package:flutter_dotenv/flutter_dotenv.dart';
+const String host = 'https://dummyjson.com';
 
-var host = dotenv.env['HOST'];
+const String appName = 'Facebook';
